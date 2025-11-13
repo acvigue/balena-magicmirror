@@ -1,0 +1,52 @@
+version: "2"
+
+services:
+  weston:
+    restart: always
+    build: ./weston
+    privileged: true
+    volumes:
+      - "weston:/run/weston"
+  wpe:
+    restart: always
+    build: ./wpe
+    privileged: true
+    networks:
+      - internal
+    environment:
+      - WPE_URL=http://magic_mirror:8080
+    volumes:
+      - "weston:/run/weston"
+  filebrowser:
+    image: filebrowser/filebrowser
+    restart: always
+    ports:
+      - "8080:80"
+    volumes:
+      - "fb_data:/database"
+      - "mm2_data:/srv"
+    networks:
+      - internal
+  magic_mirror:
+    image: karsten13/magicmirror:alpine
+    restart: always
+    environment:
+      - TZ=America/New_York
+    ports:
+      - "80:8080"
+    user: root
+    volumes:
+      - "mm2_data:/opt/magic_mirror/config"
+      - "mm2_data:/opt/magic_mirror/css"
+      - "mm_modules:/opt/magic_mirror/modules"
+    networks:
+      - internal
+    command: ["npm", "run", "server"]
+networks:
+  internal:
+
+volumes:
+  mm2_data:
+  fb_data:
+  mm_modules:
+  weston:

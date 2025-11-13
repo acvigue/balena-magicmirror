@@ -1,0 +1,31 @@
+name: Balena Build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  balena_build:
+    name: Balena Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: balena-io/deploy-to-balena-action@master
+        id: build
+        with:
+          balena_token: ${{ secrets.BALENA_API_KEY }}
+          fleet: gh_acvigue/magicmirror
+          registry_secrets: |
+            {
+              "ghcr.io": {
+                "username": "acvigue",
+                "password": "${{ secrets.GITHUB_TOKEN }}"
+              }
+            }
+      - name: Log release ID built
+        run: echo "Built release ID ${{ steps.build.outputs.release_id }}"
